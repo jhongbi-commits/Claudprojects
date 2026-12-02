@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carona Araçariguama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* VOICE: clara e direta, uma conta de carona entre amigos.
+   IDEA: um quadro de ponto do mês, como um bilhete de pedágio carimbado.
+   PICTURE: o calendário do mês, verde = foi, vermelho = não foi.
+   COLOUR and TYPE: branco, preto, verde e vermelho de sinal; Archivo.
+   LAYOUT: uma coluna, calendário no topo, resumo e fechamento logo abaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--ok:#14905a;--okbg:light-dark(#e3f5ec,#0f2a1d);--no:#e4002b;--nobg:light-dark(#fde6ea,#33111a);--fut:light-dark(#ededed,#222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;font-stretch:112%}
+h2{font-size:18px;margin:0 0 10px;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg)}.go{background:var(--ok);color:#fff}.bad{background:var(--no);color:#fff}
+input{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
+.top{display:flex;align-items:center;gap:10px;border-top:6px solid var(--ink);padding-top:12px}
+.top .who{margin-left:auto;font-size:14px;color:var(--mut)}
+.icon{width:44px;padding:0;display:grid;place-items:center}
+.mon{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.mon b{font-size:28px;font-weight:800;font-stretch:112%;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:.75fr repeat(5,1fr) .75fr;gap:5px}
+.cal .h{font-size:12px;color:var(--mut);text-align:center;padding-bottom:2px}
+.d{aspect-ratio:1/1.05;border-radius:10px;border:0;padding:5px;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;font-weight:700;font-size:15px;background:var(--fut);color:var(--ink);position:relative}
+.d small{overflow:hidden;max-width:100%;font-size:10px;font-weight:600;line-height:1.1;text-align:left}
+.d.we{background:transparent;color:var(--mut);font-weight:400;font-size:12px;cursor:default}
+.d.ok{background:var(--ok);color:#fff}.d.no{background:var(--no);color:#fff}
+.d.fno{background:var(--fut);box-shadow:inset 0 0 0 2px var(--no);color:var(--no)}
+.d.off{background:repeating-linear-gradient(135deg,var(--fut) 0 6px,transparent 6px 12px);color:var(--mut)}
+.d .n{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;font-weight:800;opacity:.85}
+.d.we[data-k]{cursor:pointer}
+.d.today{outline:2px solid var(--ink);outline-offset:1px}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:16px;border-radius:50%;font-style:normal;font-size:10px;display:grid;place-items:center;background:#fff;color:var(--ok)}.dots i.x{background:#fff;color:var(--no);text-decoration:line-through}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin:10px 0 0}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}.legend span.t::before{display:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.card{background:var(--soft);border-radius:14px;padding:12px 14px}
+.card .k{font-size:13px;color:var(--mut)}.card .v{font-size:22px;font-weight:800;white-space:nowrap}
+.big{grid-column:1/-1;background:var(--ink);color:var(--bg)}.big .k{color:inherit;opacity:.75}.big .v{font-size:clamp(34px,10vw,46px);font-stretch:112%}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.box{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>.grow{flex:1}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--fut)}
+.chip.g{background:var(--okbg);color:var(--ok)}.chip.r{background:var(--nobg);color:var(--no)}
+.prow{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.prow:first-of-type{border-top:0}
+.money{font-weight:800;white-space:nowrap;font-size:20px}
+.f4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 16px 28px;max-height:92vh;overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.seg button.sel{outline:3px solid currentColor}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags button{min-height:36px;font-size:14px;padding:0 12px;border-radius:99px}
+.login{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+.names{display:grid;gap:8px;margin:16px 0}
+.names button{justify-content:flex-start;text-align:left;font-size:18px;min-height:56px;border:2px solid transparent}
+.names button.sel{border-color:var(--ink);background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none}
+.warn{background:var(--nobg);color:var(--no);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.demo{background:#fff4c2;color:#5a4500;font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:10px}
+#qr{display:grid;place-items:center;margin:14px 0;background:#fff;padding:12px;border-radius:12px}
+.copy{font-size:12px;word-break:break-all;background:var(--soft);padding:10px;border-radius:10px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:no-preference){.sheet.on .in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.5}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demo" class="demo hide">Modo demonstração: os dados ficam salvos só neste navegador até o banco compartilhado ser configurado.</div>
+
+  <section id="vLogin" class="login hide">
+    <h1 style="font-size:40px">Carona<br>Barueri ⇄ Araçariguama</h1>
+    <p class="note" style="font-size:15px">Quem está entrando?</p>
+    <div class="names" id="names"></div>
+    <label for="pw">Senha</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Na primeira vez, é o seu nome">
+    <button class="pri" id="bLogin" style="margin-top:12px;width:100%">Entrar</button>
+    <p id="loginErr" class="warn hide"></p>
+  </section>
+
+  <section id="vMain" class="hide">
+    <div class="top"><h1>Carona</h1><span class="who" id="who"></span><button class="icon" id="bCfg" aria-label="Configurações">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="mon"><button class="icon" id="bPrev" aria-label="Mês anterior">‹</button><b id="monName"></b><button class="icon" id="bNext" aria-label="Próximo mês">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend" id="legend"></div>
+    <div id="summary"></div>
+  </section>
+
+  <section id="vCfg" class="hide">
+    <div class="top"><button class="icon" id="bBack" aria-label="Voltar">‹</button><h1>Configurações</h1></div>
+    <div class="box"><h2>Mudar senha</h2>
+      <label for="p1">Senha atual</label><input id="p1" type="password">
+      <label for="p2">Nova senha</label><input id="p2" type="password">
+      <label for="p3">Repita a nova senha</label><input id="p3" type="password">
+      <button class="pri" id="bPw" style="margin-top:12px">Salvar senha</button></div>
+    <div class="box hide" id="pixBox"><h2>Chave Pix para receber</h2>
+      <label for="xKey">Chave Pix (CPF, e-mail, celular com +55 ou aleatória)</label><input id="xKey" placeholder="ex.: +5511999998888">
+      <label for="xName">Nome do recebedor</label><input id="xName" placeholder="Michel">
+      <label for="xCity">Cidade</label><input id="xCity" placeholder="Barueri">
+      <button class="pri" id="bPix" style="margin-top:12px">Salvar chave Pix</button></div>
+    <button id="bOut" style="margin-top:16px;width:100%">Sair</button>
+  </section>
+</div>
+
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const PASS=[{id:'jonatas',n:'Jonatas'},{id:'alexandre',n:'Alexandre'}];
+const DRIVER={id:'michel',n:'Michel'};
+const PEOPLE=[PASS[0],PASS[1],DRIVER];
+const DEF={toll:9.4,km:48.8,kml:13,fuel:6.19};
+const START='2026-10';
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const CURYM=TODAY.slice(0,7);
+const ymAdd=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
+const nameOf=id=>PEOPLE.find(p=>p.id===id)?.n||id;
+const hash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of s){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const pwHash=(id,p)=>hash('carona:'+id+':'+String(p).trim().toLowerCase());
+
+/* ---------- feriados nacionais ---------- */
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)};
+const HOL={};
+const holidays=y=>{if(HOL[y])return HOL[y];const o={[`${y}-01-01`]:'Ano Novo',[`${y}-04-21`]:'Tiradentes',[`${y}-05-01`]:'Dia do Trabalho',[`${y}-09-07`]:'Independência',[`${y}-10-12`]:'N. Sra. Aparecida',[`${y}-11-02`]:'Finados',[`${y}-11-15`]:'Proclamação da República',[`${y}-11-20`]:'Consciência Negra',[`${y}-12-25`]:'Natal'};const e=easter(y);e.setDate(e.getDate()-2);o[`${y}-${pad(e.getMonth()+1)}-${pad(e.getDate())}`]='Sexta-feira Santa';return HOL[y]=o};
+
+/* ---------- armazenamento: Firebase ou demonstração local ---------- */
+const store=(()=>{
+  const cfg=window.FIREBASE_CONFIG;
+  if(cfg&&cfg.apiKey&&window.firebase){
+    try{
+      firebase.initializeApp(cfg);const fs=firebase.firestore();
+      return{live:true,
+        sub:(col,cb,err)=>fs.collection(col).onSnapshot(s=>{const o={};s.forEach(d=>o[d.id]=d.data());cb(o)},err),
+        set:(col,id,data)=>fs.collection(col).doc(id).set(data),
+        merge:(col,id,data)=>fs.collection(col).doc(id).set(data,{merge:true}),
+        del:(col,id)=>fs.collection(col).doc(id).delete()};
+    }catch(e){console.error(e)}
+  }
+  let data={};try{data=JSON.parse(localStorage.getItem('carona-demo')||'{}')}catch(e){}
+  const subs={};const save=()=>{try{localStorage.setItem('carona-demo',JSON.stringify(data))}catch(e){}};
+  const fire=col=>(subs[col]||[]).forEach(cb=>cb({...(data[col]||{})}));
+  return{live:false,
+    sub:(col,cb)=>{(subs[col]=subs[col]||[]).push(cb);setTimeout(()=>cb({...(data[col]||{})}));},
+    set:async(col,id,d)=>{(data[col]=data[col]||{})[id]=d;save();fire(col)},
+    merge:async(col,id,d)=>{(data[col]=data[col]||{})[id]={...(data[col][id]||{}),...d};save();fire(col)},
+    del:async(col,id)=>{if(data[col])delete data[col][id];save();fire(col)}};
+})();
+
+const S={me:null,ym:CURYM,cfg:{},abs:{},off:{},conf:{},meta:{},loaded:0,sel:PASS[0].id};
+let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)};
+const save=async(fn,ok)=>{try{await fn();if(ok)toast(ok)}catch(e){console.error(e);toast('Não consegui salvar. Verifique a internet e tente de novo.')}};
+
+/* ---------- regras de cálculo ---------- */
+const cfgFor=ym=>{const ks=Object.keys(S.cfg).filter(k=>k<=ym).sort();return{...DEF,...(ks.length?S.cfg[ks[ks.length-1]]:{})}};
+const daily=c=>Math.round((Number(c.toll)+Number(c.km)/Number(c.kml)*Number(c.fuel))*100)/100;
+const holName=k=>holidays(+k.slice(0,4))[k];
+const isWE=k=>{const[y,m,d]=k.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return w===0||w===6};
+const isOff=k=>{const o=S.off[k];return o?!o.carpool:(isWE(k)||!!holName(k))};
+const dayInfo=k=>{const g=PASS.filter(p=>!absent(p.id,k));return{n:1+g.length,each:Math.round(daily(cfgFor(k.slice(0,7)))/(1+g.length)*100)/100}};
+const num2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const absent=(p,k)=>!!S.abs[p+'_'+k];
+const monthDays=ym=>{const[y,m]=ym.split('-').map(Number);const n=new Date(y,m,0).getDate();return Array.from({length:n},(_,i)=>{const k=`${ym}-${pad(i+1)}`;return{k,day:i+1,wd:new Date(y,m-1,i+1).getDay()}})};
+const compute=(ym,withFuture)=>{
+  const c=cfgFor(ym),cost=daily(c);
+  const r={c,cost,carpool:0,total:0,share:{},went:{},groups:{}};
+  PASS.forEach(p=>{r.share[p.id]=0;r.went[p.id]=0;r.groups[p.id]={2:0,3:0}});
+  for(const d of monthDays(ym)){
+    if(isOff(d.k))continue;
+    if(d.k>TODAY&&!withFuture)continue;
+    const goers=PASS.filter(p=>!absent(p.id,d.k));
+    r.carpool++;r.total+=cost;
+    const each=Math.round(cost/(1+goers.length)*100)/100;goers.forEach(p=>{r.share[p.id]+=each;r.went[p.id]++;r.groups[p.id][1+goers.length]++});
+  }
+  return r;
+};
+const r2=v=>Math.round(v*100)/100;
+const monthOver=ym=>ym<CURYM;
+
+/* ---------- Pix (BR Code) ---------- */
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
+const emv=(id,v)=>id+pad(v.length)+v;
+const crc16=s=>{let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
+const pixCode=(key,name,city,amt,txt)=>{
+  const p=emv('00','01')+emv('26',emv('00','br.gov.bcb.pix')+emv('01',key.trim()))+emv('52','0000')+emv('53','986')+(amt>0?emv('54',amt.toFixed(2)):'')+emv('58','BR')+emv('59',(norm(name)||'MOTORISTA').slice(0,25))+emv('60',(norm(city)||'BARUERI').slice(0,15))+emv('62',emv('05',(txt||'***').slice(0,25)))+'6304';
+  return p+crc16(p);
+};
+
+/* ---------- telas ---------- */
+const show=v=>['vLogin','vMain','vCfg'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const pwOk=(id,p)=>{const st=S.meta.pw&&S.meta.pw[id];return st?st===pwHash(id,p):String(p).trim().toLowerCase()===id};
+
+const renderLogin=()=>{
+  $('names').innerHTML=PEOPLE.map(p=>`<button data-id="${p.id}" class="${p.id===S.sel?'sel':''}">${p.n}<span class="note" style="margin:0 0 0 auto">${p.id===DRIVER.id?'motorista':'passageiro'}</span></button>`).join('');
+};
+$('names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=b.dataset.id;renderLogin();$('pw').focus()});
+const doLogin=()=>{
+  if(!S.loaded){$('loginErr').textContent='Carregando dados, tente de novo em instantes.';$('loginErr').classList.remove('hide');return}
+  if(!pwOk(S.sel,$('pw').value)){$('loginErr').textContent='Senha incorreta. Na primeira vez a senha é o seu nome (ex.: '+S.sel+').';$('loginErr').classList.remove('hide');return}
+  $('loginErr').classList.add('hide');$('pw').value='';
+  S.me=S.sel;try{localStorage.setItem('carona-me',S.me)}catch(e){}
+  pickMonth();show('vMain');render();
+};
+$('bLogin').onclick=doLogin;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+const pickMonth=()=>{
+  const prev=ymAdd(CURYM,-1);S.ym=CURYM;
+  if(prev<START)return;
+  if(S.me===DRIVER.id){if(now.getDate()<=15&&PASS.some(p=>!(S.conf[p.id+'_'+prev]||{}).paid))S.ym=prev}
+  else if(!S.conf[S.me+'_'+prev])S.ym=prev;
+};
+
+const render=()=>{
+  if(!S.me||$('vMain').classList.contains('hide'))return;
+  const isD=S.me===DRIVER.id,ym=S.ym,[y,m]=ym.split('-').map(Number);
+  $('who').textContent=nameOf(S.me)+(isD?' · motorista':'');
+  $('monName').textContent=MESES[m-1]+' '+y;
+  $('bPrev').disabled=ym<=START;$('bNext').disabled=ym>=ymAdd(CURYM,1);
+  const days=monthDays(ym);
+  let h=DSEM.map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(days[0].wd);
+  for(const d of days){
+    const we=d.wd===0||d.wd===6,fut=d.k>TODAY,off=isOff(d.k),tcls=d.k===TODAY?' today':'';
+    if(we&&off){h+=isD?`<button class="d we" data-k="${d.k}" aria-label="${d.day}, fim de semana sem carona">${d.day}</button>`:`<button class="d we" tabindex="-1" aria-hidden="true">${d.day}</button>`;continue}
+    let cls,lbl='',cnt='';
+    if(off){cls='off';lbl=esc(S.off[d.k]?.why||holName(d.k)||'sem carona')}
+    else{const inf=dayInfo(d.k);
+      if(isD){cls=fut?'':'ok';cnt=`<em class="n" title="pessoas no carro">${inf.n}</em>`;lbl='<span class="dots">'+PASS.map(p=>`<i class="${absent(p.id,d.k)?'x':''}" title="${p.n}">${p.n[0]}</i>`).join('')+'</span>'}
+      else{const a=absent(S.me,d.k);cls=a?(fut?'fno':'no'):(fut?'':'ok');lbl=a?'não fui':num2(inf.each)+(inf.n===2?' · 2':'')}}
+    h+=`<button class="d ${cls}${tcls}" data-k="${d.k}" aria-label="${d.day} de ${MESES[m-1]}">${d.day}${cnt}<small>${lbl}</small></button>`;
+  }
+  $('cal').innerHTML=h;
+  $('legend').innerHTML=isD?'<span style="--c:var(--ok)">teve carona</span><span style="--c:var(--fut)">ainda não aconteceu</span><span style="--c:var(--no)">letra riscada = não foi</span><span class="t">número no canto = pessoas no carro</span><span class="t">toque num sábado/domingo para ativar carona</span>'
+    :'<span style="--c:var(--ok)">fui de carona (valor do dia; "· 2" = só você e o Michel)</span><span style="--c:var(--no)">não peguei carona</span><span style="--c:var(--fut)">ainda não aconteceu</span>';
+  $('summary').innerHTML=isD?driverSummary(ym):passSummary(ym);
+};
+
+const card=(k,v,big)=>`<div class="card${big?' big':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+const passSummary=ym=>{
+  const r=compute(ym),me=S.me,val=r2(r.share[me]),g=r.groups[me],c=S.conf[me+'_'+ym];
+  let h=`<div class="grid">${card('Dias que você foi',`${r.went[me]} <span style="font-size:14px;font-weight:600;opacity:.6">de ${r.carpool}</span>`)}${card('Custo diário',brl(r.cost))}${card('Total gasto no mês',brl(r.total))}${card('Dias em 3 / em 2',`${g[3]} / ${g[2]}`)}${card('Seu rateio · '+nameOf(me),brl(val),1)}</div>`;
+  h+=`<p class="note">Dia com 3 pessoas: ${brl(r2(r.cost/3))} para cada um. Dia só com você e o Michel: ${brl(r2(r.cost/2))} para cada um.`;
+  if(ym>=CURYM){const f=compute(ym,true);h+=` Previsão até o fim do mês, sem novas faltas: <b>${brl(f.share[me])}</b>.`}
+  h+='</p>';
+  h+='<div class="box"><h2>Fechamento do mês</h2>';
+  if(!monthOver(ym)){h+=`<p class="note" style="margin:0">A conferência abre quando o mês terminar. Até lá, marque os dias em que não pegou carona tocando no dia.</p>`}
+  else if(!c){h+=`<p class="note" style="margin:0 0 12px">O mês fechou. Confira os dias acima e confirme. Esse passa a ser o valor oficial.</p><button class="go" data-act="conf" style="width:100%">Conferência realizada · ${brl(val)}</button>`}
+  else{
+    const dt=new Date(c.at);
+    h+=`<div class="row"><span class="chip g">Conferido em ${pad(dt.getDate())}/${pad(dt.getMonth()+1)}</span>${c.paid?'<span class="chip g">Michel confirmou o recebimento</span>':''}</div><p style="margin:10px 0 0">Valor oficial: <span class="money">${brl(c.amt)}</span></p>`;
+    if(Math.abs(c.amt-val)>=0.01)h+=`<div class="warn">Você mudou dias depois da conferência. Novo valor: <b>${brl(val)}</b>.</div><button class="go" data-act="conf" style="width:100%;margin-top:10px">Reconfirmar · ${brl(val)}</button>`;
+    if(!c.paid)h+=`<button class="pri" data-act="pay" style="width:100%;margin-top:10px">Pagar com Pix</button>`;
+  }
+  return h+'</div>';
+};
+
+const driverSummary=ym=>{
+  const r=compute(ym),recv=PASS.reduce((s,p)=>s+r2(r.share[p.id]),0),c=r.c;
+  let h=`<div class="grid">${card('Dias com carona',r.carpool)}${card('Custo diário',brl(r.cost))}${card('Total gasto no mês',brl(r.total))}${card('Sua parte',brl(r.total-recv))}${card('A receber no mês',brl(recv),1)}</div>`;
+  h+='<div class="box"><h2>A receber</h2>';
+  for(const p of PASS){
+    const v=r2(r.share[p.id]),cf=S.conf[p.id+'_'+ym];
+    let st=monthOver(ym)?'<span class="chip r">aguardando conferência</span>':'<span class="chip">mês em andamento</span>';
+    if(cf)st=cf.paid?'<span class="chip g">recebido</span>':`<span class="chip g">conferido ${brl(cf.amt)}</span>`;
+    h+=`<div class="prow"><div class="grow" style="flex:1"><b>${p.n}</b><div class="note" style="margin:0">${r.went[p.id]} dias de carona</div></div><span class="money">${brl(cf?cf.amt:v)}</span><div style="width:100%" class="row">${st}${cf&&Math.abs(cf.amt-v)>=0.01?`<span class="chip r">valor atual ${brl(v)}</span>`:''}${cf?`<button data-act="paid" data-p="${p.id}" style="margin-left:auto;min-height:36px">${cf.paid?'Desfazer recebido':'Marcar recebido'}</button>`:''}</div></div>`;
+  }
+  h+='</div>';
+  h+=`<div class="box"><h2>Custo diário · vale de ${MESES[+ym.slice(5)-1]} em diante</h2><div class="f4">
+    <div><label for="cToll">Pedágio por dia (R$)</label><input id="cToll" inputmode="decimal" value="${c.toll}"></div>
+    <div><label for="cKm">Km por dia, ida e volta</label><input id="cKm" inputmode="decimal" value="${c.km}"></div>
+    <div><label for="cKml">Consumo (km por litro)</label><input id="cKml" inputmode="decimal" value="${c.kml}"></div>
+    <div><label for="cFuel">Gasolina (R$ por litro)</label><input id="cFuel" inputmode="decimal" value="${c.fuel}"></div></div>
+    <p class="note">${brl(c.toll)} + ${c.km} km ÷ ${c.kml} km/l × ${brl(c.fuel)} = <b>${brl(daily(c))} por dia</b></p>
+    <button class="pri" data-act="cost" style="width:100%">Salvar custo</button></div>`;
+  if(!(S.meta.pix&&S.meta.pix.key))h+=`<p class="note">Cadastre sua chave Pix nas configurações (engrenagem) para os passageiros pagarem por QR Code.</p>`;
+  return h;
+};
+
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>0?v:null};
+$('summary').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,ym=S.ym;
+  if(a==='conf'){const r=compute(ym);save(()=>store.set('conf',S.me+'_'+ym,{p:S.me,ym,amt:r2(r.share[S.me]),days:r.went[S.me],at:Date.now(),paid:false}),'Conferência registrada')}
+  if(a==='pay')openPay();
+  if(a==='paid'){const id=b.dataset.p+'_'+ym,cf=S.conf[id];save(()=>store.merge('conf',id,{paid:!cf.paid,paidAt:Date.now()}),cf.paid?'Desfeito':'Marcado como recebido')}
+  if(a==='cost'){const o={toll:num('cToll'),km:num('cKm'),kml:num('cKml'),fuel:num('cFuel')};if(Object.values(o).some(v=>v===null)){toast('Preencha os quatro valores com números maiores que zero');return}save(()=>store.set('cfg',ym,o),'Custo salvo. Já vale para todos.')}
+});
+
+/* ---------- folha do dia ---------- */
+const sheet=html=>{$('sheetIn').innerHTML=html;$('sheet').classList.add('on')};
+const closeSheet=()=>$('sheet').classList.remove('on');
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const longDate=k=>{const[y,m,d]=k.split('-').map(Number);return`${DSEM[new Date(y,m-1,d).getDay()]}, ${d} de ${MESES[m-1]}`};
+
+$('cal').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+  if(S.me===DRIVER.id)return dayDriver(k);
+  if(isOff(k))return sheet(`<h2>${longDate(k)}</h2><p>Sem carona neste dia${S.off[k]?.why||holName(k)?': '+esc(S.off[k]?.why||holName(k)):''}. Não entra na conta.</p><p class="note">Só o Michel pode mudar isso.</p><button data-close style="width:100%">Fechar</button>`);
+  const a=S.abs[S.me+'_'+k];
+  sheet(`<h2>${longDate(k)}</h2><div class="seg"><button class="go ${a?'':'sel'}" data-v="1">Peguei carona</button><button class="bad ${a?'sel':''}" data-v="0">Não peguei carona</button></div>
+    <div id="why" class="${a?'':'hide'}"><label for="whyIn">Motivo</label><input id="whyIn" maxlength="80" value="${esc(a?.why||'')}" placeholder="ex.: fui de carro próprio">
+    <div class="tags">${['Home office','Fui de carro próprio','Folga / férias','Doente','Fiquei no escritório'].map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:16px"><button data-close class="grow">Cancelar</button><button class="pri grow" id="bDay">Salvar</button></div>`);
+  let v=a?0:1;
+  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;v=+x.dataset.v;$('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v)};
+  $('sheetIn').querySelector('.tags').onclick=ev=>{const x=ev.target.closest('button');if(x)$('whyIn').value=x.dataset.t};
+  $('bDay').onclick=()=>{const id=S.me+'_'+k;closeSheet();
+    if(v)save(()=>store.del('abs',id),'Dia marcado como carona');
+    else save(()=>store.set('abs',id,{p:S.me,d:k,why:$('whyIn').value.trim()}),'Marcado: não peguei carona');};
+});
+
+const dayDriver=k=>{
+  const off=isOff(k),hol=holName(k)||(isWE(k)&&!S.off[k]?'Fim de semana':'');
+  sheet(`<h2>${longDate(k)}</h2>${hol?`<p class="note">Feriado: ${esc(hol)}</p>`:''}
+    ${PASS.map(p=>{const a=S.abs[p.id+'_'+k];return`<div class="prow"><b style="flex:1">${p.n}</b>${a?`<span class="chip r">não foi${a.why?': '+esc(a.why):''}</span>`:'<span class="chip g">vai / foi</span>'}</div>`}).join('')}
+    <div class="seg"><button class="go ${off?'':'sel'}" data-v="1">Teve carona</button><button class="bad ${off?'sel':''}" data-v="0">Sem carona neste dia</button></div>
+    <div id="why" class="${off?'':'hide'}"><label for="whyIn">Motivo (feriado, folga, carro na oficina...)</label><input id="whyIn" maxlength="60" value="${esc(S.off[k]?.why||hol||'')}"></div>
+    <div class="row" style="margin-top:16px"><button data-close class="grow">Cancelar</button><button class="pri grow" id="bDay">Salvar</button></div>`);
+  let v=off?0:1;
+  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;v=+x.dataset.v;$('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v)};
+  $('bDay').onclick=()=>{closeSheet();save(()=>store.set('off',k,{carpool:!!v,why:v?'':($('whyIn').value.trim()==='Fim de semana'?'':$('whyIn').value.trim())}),'Dia atualizado para todos')};
+};
+
+/* ---------- pagamento Pix ---------- */
+const openPay=()=>{
+  const px=S.meta.pix||{},cf=S.conf[S.me+'_'+S.ym],amt=cf?cf.amt:0;
+  if(!px.key)return sheet(`<h2>Pagar com Pix</h2><p>O Michel ainda não cadastrou a chave Pix. Valor a pagar: <b>${brl(amt)}</b>.</p><button data-close style="width:100%">Fechar</button>`);
+  const code=pixCode(px.key,px.name||'Michel',px.city||'Barueri',amt,'CARONA'+S.ym.replace('-',''));
+  sheet(`<h2>Pagar ${brl(amt)} para ${esc(px.name||'Michel')}</h2><p class="note">Abra o app do banco, escolha Pix › Ler QR Code, ou use o Pix copia e cola.</p><div id="qr"></div>
+    <div class="copy" id="code"></div><div class="row" style="margin-top:12px"><button class="pri grow" id="bCopy">Copiar código Pix</button><button data-close class="grow">Fechar</button></div><p class="note">Chave: ${esc(px.key)}</p>`);
+  $('code').textContent=code;
+  try{new QRCode($('qr'),{text:code,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').classList.add('hide')}
+  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents($('code'));s.removeAllRanges();s.addRange(rg);toast('Selecionei o código, copie manualmente')}};
+};
+
+/* ---------- configurações ---------- */
+$('bCfg').onclick=()=>{show('vCfg');const isD=S.me===DRIVER.id;$('pixBox').classList.toggle('hide',!isD);if(isD){const px=S.meta.pix||{};$('xKey').value=px.key||'';$('xName').value=px.name||'Michel';$('xCity').value=px.city||'Barueri'}};
+$('bBack').onclick=()=>{show('vMain');render()};
+$('bOut').onclick=()=>{S.me=null;try{localStorage.removeItem('carona-me')}catch(e){}renderLogin();show('vLogin')};
+$('bPw').onclick=()=>{
+  if(!pwOk(S.me,$('p1').value))return toast('Senha atual incorreta');
+  const n=$('p2').value.trim();if(n.length<3)return toast('A nova senha precisa de pelo menos 3 caracteres');
+  if(n!==$('p3').value.trim())return toast('As senhas novas não conferem');
+  save(()=>store.merge('meta','pw',{[S.me]:pwHash(S.me,n)}),'Senha alterada');['p1','p2','p3'].forEach(i=>$(i).value='');
+};
+$('bPix').onclick=()=>{const key=$('xKey').value.trim();if(!key)return toast('Informe a chave Pix');save(()=>store.set('meta','pix',{key,name:$('xName').value.trim(),city:$('xCity').value.trim()}),'Chave Pix salva')};
+$('bPrev').onclick=()=>{S.ym=ymAdd(S.ym,-1);render()};$('bNext').onclick=()=>{S.ym=ymAdd(S.ym,1);render()};
+
+/* ---------- histórico de outubro/2026 (planilha do último fechamento) ---------- */
+const seed=async()=>{
+  if(S.meta.seed)return;
+  const H='Histórico (planilha)';
+  await store.set('meta','seed',{v:1,at:Date.now()});
+  await store.set('cfg','2026-10',{toll:9.4,km:48.8,kml:13,fuel:6.19});
+  await store.set('off','2026-10-03',{carpool:true,why:''});
+  for(const d of['2026-10-19','2026-10-23'])await store.set('off',d,{carpool:false,why:'Ninguém foi'});
+  for(const[p,d]of[['jonatas','2026-10-03'],['jonatas','2026-10-14'],['jonatas','2026-10-30'],['alexandre','2026-10-20']])await store.set('abs',p+'_'+d,{p,d,why:H});
+  await store.set('conf','jonatas_2026-10',{p:'jonatas',ym:'2026-10',amt:190.4,days:17,at:Date.parse('2026-11-01T12:00:00'),paid:true});
+  await store.set('conf','alexandre_2026-10',{p:'alexandre',ym:'2026-10',amt:223.04,days:19,at:Date.parse('2026-11-01T12:00:00'),paid:true});
+};
+
+/* ---------- início ---------- */
+$('demo').classList.toggle('hide',store.live);
+try{S.sel=localStorage.getItem('carona-last')||PASS[0].id}catch(e){}
+renderLogin();show('vLogin');
+const COLS=['cfg','abs','off','conf','meta'];let first=new Set();
+const loadT=setTimeout(()=>{if(first.size<COLS.length){$('loginErr').textContent='Não consegui falar com o banco de dados. Confira a internet e recarregue a página.';$('loginErr').classList.remove('hide')}},10000);
+COLS.forEach(col=>store.sub(col,o=>{
+  S[col]=o;first.add(col);
+  if(first.size===COLS.length&&!S.loaded){S.loaded=1;clearTimeout(loadT);$('loginErr').classList.add('hide');
+    let me=null;try{me=localStorage.getItem('carona-me')}catch(e){}
+    seed().catch(e=>console.error(e));
+    if(me&&PEOPLE.some(p=>p.id===me)){S.me=me;pickMonth();show('vMain')}}
+  render();
+},err=>{console.error(err);$('loginErr').textContent='Erro ao acessar o banco de dados: '+(err&&err.code||'');$('loginErr').classList.remove('hide')}));
+$('names').addEventListener('click',()=>{try{localStorage.setItem('carona-last',S.sel)}catch(e){}});
+}
+</script>
+</body>
+</html>
