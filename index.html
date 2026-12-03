@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Carona Araçariguama</title>
+<title>Carona</title>
+<meta property="og:title" content="Carona">
+<meta name="theme-color" content="#14905a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
@@ -62,9 +65,14 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 .seg button.sel{outline:3px solid currentColor}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags button{min-height:36px;font-size:14px;padding:0 12px;border-radius:99px}
 .login{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
-.names{display:grid;gap:8px;margin:16px 0}
-.names button{justify-content:flex-start;text-align:left;font-size:18px;min-height:56px;border:2px solid transparent}
-.names button.sel{border-color:var(--ink);background:var(--bg)}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.hero .logo{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#14905a,#1fbf7a);display:grid;place-items:center;box-shadow:0 8px 24px rgb(20 144 90/.35)}
+.hero h1{font-size:52px;font-stretch:118%;letter-spacing:-.5px}
+.road{height:6px;border-radius:3px;margin:6px 0 22px;background:repeating-linear-gradient(90deg,var(--ok) 0 22px,transparent 22px 34px)}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.names button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px;padding:12px 6px;font-size:16px;font-weight:700;border:2.5px solid transparent;border-radius:18px;background:var(--soft);transition:transform .12s}
+.names button .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;background:var(--c)}
+.names button.sel{border-color:var(--c);background:var(--bg);transform:translateY(-2px);box-shadow:0 6px 18px rgb(0 0 0/.12)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none}
 .warn{background:var(--nobg);color:var(--no);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .demo{background:#fff4c2;color:#5a4500;font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -79,11 +87,11 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
   <div id="demo" class="demo hide">Modo demonstração: os dados ficam salvos só neste navegador até o banco compartilhado ser configurado.</div>
 
   <section id="vLogin" class="login hide">
-    <h1 style="font-size:40px">Carona<br>Barueri ⇄ Araçariguama</h1>
-    <p class="note" style="font-size:15px">Quem está entrando?</p>
-    <div class="names" id="names"></div>
+    <div class="hero"><div class="logo"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3v-5l2-5h11l3 5h2v5h-2"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/></svg></div><h1>Carona</h1></div>
+    <div class="road" aria-hidden="true"></div>
+    <div class="names" id="names" role="radiogroup" aria-label="Quem está entrando"></div>
     <label for="pw">Senha</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="Na primeira vez, é o seu nome">
+    <input id="pw" type="password" autocomplete="current-password">
     <button class="pri" id="bLogin" style="margin-top:12px;width:100%">Entrar</button>
     <p id="loginErr" class="warn hide"></p>
   </section>
@@ -122,8 +130,8 @@ label{font-size:14px;color:var(--mut);display:block;margin:10px 0 4px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const PASS=[{id:'jonatas',n:'Jonatas'},{id:'alexandre',n:'Alexandre'}];
-const DRIVER={id:'michel',n:'Michel'};
+const PASS=[{id:'jonatas',n:'Jonathas',c:'#14905a'},{id:'alexandre',n:'Alexandre',c:'#2563eb'}];
+const DRIVER={id:'michel',n:'Michel',c:'#ea580c'};
 const PEOPLE=[PASS[0],PASS[1],DRIVER];
 const DEF={toll:9.4,km:48.8,kml:13,fuel:6.19};
 const START='2026-10';
@@ -210,15 +218,15 @@ const pixCode=(key,name,city,amt,txt)=>{
 
 /* ---------- telas ---------- */
 const show=v=>['vLogin','vMain','vCfg'].forEach(x=>$(x).classList.toggle('hide',x!==v));
-const pwOk=(id,p)=>{const st=S.meta.pw&&S.meta.pw[id];return st?st===pwHash(id,p):String(p).trim().toLowerCase()===id};
+const pwOk=(id,p)=>{const st=S.meta.pw&&S.meta.pw[id];return st?st===pwHash(id,p):[id,nameOf(id).toLowerCase()].includes(String(p).trim().toLowerCase())};
 
 const renderLogin=()=>{
-  $('names').innerHTML=PEOPLE.map(p=>`<button data-id="${p.id}" class="${p.id===S.sel?'sel':''}">${p.n}<span class="note" style="margin:0 0 0 auto">${p.id===DRIVER.id?'motorista':'passageiro'}</span></button>`).join('');
+  $('names').innerHTML=PEOPLE.map(p=>`<button role="radio" aria-checked="${p.id===S.sel}" data-id="${p.id}" style="--c:${p.c}" class="${p.id===S.sel?'sel':''}"><span class="av">${p.n[0]}</span>${p.n}</button>`).join('');
 };
 $('names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=b.dataset.id;renderLogin();$('pw').focus()});
 const doLogin=()=>{
   if(!S.loaded){$('loginErr').textContent='Carregando dados, tente de novo em instantes.';$('loginErr').classList.remove('hide');return}
-  if(!pwOk(S.sel,$('pw').value)){$('loginErr').textContent='Senha incorreta. Na primeira vez a senha é o seu nome (ex.: '+S.sel+').';$('loginErr').classList.remove('hide');return}
+  if(!pwOk(S.sel,$('pw').value)){$('loginErr').textContent='Senha incorreta.';$('loginErr').classList.remove('hide');return}
   $('loginErr').classList.add('hide');$('pw').value='';
   S.me=S.sel;try{localStorage.setItem('carona-me',S.me)}catch(e){}
   pickMonth();show('vMain');render();
@@ -260,8 +268,9 @@ const card=(k,v,big)=>`<div class="card${big?' big':''}"><div class="k">${k}</di
 
 const passSummary=ym=>{
   const r=compute(ym),me=S.me,val=r2(r.share[me]),g=r.groups[me],c=S.conf[me+'_'+ym];
-  let h=`<div class="grid">${card('Dias que você foi',`${r.went[me]} <span style="font-size:14px;font-weight:600;opacity:.6">de ${r.carpool}</span>`)}${card('Custo diário',brl(r.cost))}${card('Total gasto no mês',brl(r.total))}${card('Dias em 3 / em 2',`${g[3]} / ${g[2]}`)}${card('Seu rateio · '+nameOf(me),brl(val),1)}</div>`;
-  h+=`<p class="note">Dia com 3 pessoas: ${brl(r2(r.cost/3))} para cada um. Dia só com você e o Michel: ${brl(r2(r.cost/2))} para cada um.`;
+  let h=`<div class="grid">${card('Dias que você foi',`${r.went[me]} <span style="font-size:14px;font-weight:600;opacity:.6">de ${r.carpool}</span>`)}${card('Custo diário',brl(r.cost))}${card('Total gasto no mês',brl(r.total))}${card('Sua parte por dia',brl(r2(r.cost/3)))}${card('Seu rateio · '+nameOf(me),brl(val),1)}</div>`;
+  h+=`<p class="note">O custo do dia é dividido entre quem foi no carro, contando o Michel. Com os 3 no carro, cada um paga ${brl(r2(r.cost/3))}; se só você e o Michel forem, cada um paga ${brl(r2(r.cost/2))}.`;
+  if(g[2])h+=` Neste mês foram ${g[3]} ${g[3]===1?'dia':'dias'} com os 3 e ${g[2]} ${g[2]===1?'dia':'dias'} só você e o Michel.`;
   if(ym>=CURYM){const f=compute(ym,true);h+=` Previsão até o fim do mês, sem novas faltas: <b>${brl(f.share[me])}</b>.`}
   h+='</p>';
   h+='<div class="box"><h2>Fechamento do mês</h2>';
@@ -317,19 +326,25 @@ const longDate=k=>{const[y,m,d]=k.split('-').map(Number);return`${DSEM[new Date(
 $('cal').addEventListener('click',e=>{
   const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
   if(S.me===DRIVER.id)return dayDriver(k);
-  if(isOff(k))return sheet(`<h2>${longDate(k)}</h2><p>Sem carona neste dia${S.off[k]?.why||holName(k)?': '+esc(S.off[k]?.why||holName(k)):''}. Não entra na conta.</p><p class="note">Só o Michel pode mudar isso.</p><button data-close style="width:100%">Fechar</button>`);
-  const a=S.abs[S.me+'_'+k];
+  if(isOff(k)){const why=S.off[k]?.why||holName(k);
+    sheet(`<h2>${longDate(k)}</h2><p>Sem carona neste dia${why?': '+esc(why):''}. Não entra na conta de ninguém.</p>
+      <button class="go" id="bOn" style="width:100%">Teve carona neste dia</button><p class="note">Vale para todos.</p><button data-close style="width:100%;margin-top:8px">Fechar</button>`);
+    $('bOn').onclick=()=>{closeSheet();setOff(k,true)};return}
+  const id=S.me+'_'+k,a=S.abs[id];
   sheet(`<h2>${longDate(k)}</h2><div class="seg"><button class="go ${a?'':'sel'}" data-v="1">Peguei carona</button><button class="bad ${a?'sel':''}" data-v="0">Não peguei carona</button></div>
-    <div id="why" class="${a?'':'hide'}"><label for="whyIn">Motivo</label><input id="whyIn" maxlength="80" value="${esc(a?.why||'')}" placeholder="ex.: fui de carro próprio">
+    <div id="why" class="${a?'':'hide'}"><label for="whyIn">Motivo (opcional)</label><input id="whyIn" maxlength="80" value="${esc(a?.why||'')}" placeholder="ex.: fui de carro próprio">
     <div class="tags">${['Home office','Fui de carro próprio','Folga / férias','Doente','Fiquei no escritório'].map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div></div>
-    <div class="row" style="margin-top:16px"><button data-close class="grow">Cancelar</button><button class="pri grow" id="bDay">Salvar</button></div>`);
-  let v=a?0:1;
-  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;v=+x.dataset.v;$('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v)};
-  $('sheetIn').querySelector('.tags').onclick=ev=>{const x=ev.target.closest('button');if(x)$('whyIn').value=x.dataset.t};
-  $('bDay').onclick=()=>{const id=S.me+'_'+k;closeSheet();
-    if(v)save(()=>store.del('abs',id),'Dia marcado como carona');
-    else save(()=>store.set('abs',id,{p:S.me,d:k,why:$('whyIn').value.trim()}),'Marcado: não peguei carona');};
+    <button id="bNone" style="width:100%;margin-top:16px">Ninguém foi: sem carona neste dia para todos</button>
+    <button data-close class="pri" style="width:100%;margin-top:8px">Pronto</button>`);
+  const setWhy=w=>save(()=>store.set('abs',id,{p:S.me,d:k,why:w}));
+  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;const v=+x.dataset.v;
+    $('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v);
+    if(v)save(()=>store.del('abs',id),'Salvo: peguei carona');else save(()=>store.set('abs',id,{p:S.me,d:k,why:$('whyIn').value.trim()}),'Salvo: não peguei carona')};
+  $('sheetIn').querySelector('.tags').onclick=ev=>{const x=ev.target.closest('button');if(x){$('whyIn').value=x.dataset.t;setWhy(x.dataset.t)}};
+  $('whyIn').onchange=()=>setWhy($('whyIn').value.trim());
+  $('bNone').onclick=()=>{closeSheet();setOff(k,false,'Ninguém foi')};
 });
+const setOff=(k,on,why='')=>save(()=>store.set('off',k,{carpool:on,why:on?'':why}),on?'Dia ativado para todos':'Sem carona neste dia, para todos');
 
 const dayDriver=k=>{
   const off=isOff(k),hol=holName(k)||(isWE(k)&&!S.off[k]?'Fim de semana':'');
@@ -337,10 +352,11 @@ const dayDriver=k=>{
     ${PASS.map(p=>{const a=S.abs[p.id+'_'+k];return`<div class="prow"><b style="flex:1">${p.n}</b>${a?`<span class="chip r">não foi${a.why?': '+esc(a.why):''}</span>`:'<span class="chip g">vai / foi</span>'}</div>`}).join('')}
     <div class="seg"><button class="go ${off?'':'sel'}" data-v="1">Teve carona</button><button class="bad ${off?'sel':''}" data-v="0">Sem carona neste dia</button></div>
     <div id="why" class="${off?'':'hide'}"><label for="whyIn">Motivo (feriado, folga, carro na oficina...)</label><input id="whyIn" maxlength="60" value="${esc(S.off[k]?.why||hol||'')}"></div>
-    <div class="row" style="margin-top:16px"><button data-close class="grow">Cancelar</button><button class="pri grow" id="bDay">Salvar</button></div>`);
-  let v=off?0:1;
-  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;v=+x.dataset.v;$('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v)};
-  $('bDay').onclick=()=>{closeSheet();save(()=>store.set('off',k,{carpool:!!v,why:v?'':($('whyIn').value.trim()==='Fim de semana'?'':$('whyIn').value.trim())}),'Dia atualizado para todos')};
+    <button data-close class="pri" style="width:100%;margin-top:16px">Pronto</button>`);
+  const why=()=>{const w=$('whyIn').value.trim();return w==='Fim de semana'?'':w};
+  $('sheetIn').querySelector('.seg').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;const v=+x.dataset.v;
+    $('sheetIn').querySelectorAll('.seg button').forEach(y=>y.classList.toggle('sel',y===x));$('why').classList.toggle('hide',!!v);setOff(k,!!v,why())};
+  $('whyIn').onchange=()=>{if(isOff(k))setOff(k,false,why())};
 };
 
 /* ---------- pagamento Pix ---------- */
